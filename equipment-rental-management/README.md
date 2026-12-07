@@ -11,6 +11,7 @@ databases.
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+python -m playwright install chromium
 python run.py
 ```
 
@@ -61,7 +62,50 @@ app working without a REST client, and calls the same in-memory store.
 
 ## Tests
 
+Unit and API tests:
 ```bash
-pytest
+python -m pytest --ignore=tests/e2e --cov=app --cov-report=term-missing --cov-fail-under=90
 ```
 
+## end to end tests
+
+The E2E tests use Playwright to drive a real Chromium browser through the web
+UI. They need the app running at `http://127.0.0.1:5000`, this works either 
+locally or in Docker.
+
+1. Start the app in one terminal, using **either** option:
+   - locally: `python run.py`
+   - if using Docker see the next section
+2. In a second terminal, with the virtual environment active, run:
+
+```bash
+python -m pytest tests/e2e -v --headed
+```
+
+## Docker
+
+The image contains the same Flask app. The container listens on
+`0.0.0.0` and **exposes port 5000**.
+
+Run these from the `equipment-rental-management/` folder:
+
+```bash
+# build the image
+docker build -t cisc327-a4 .
+
+# run the container and access at http://127.0.0.1:5000
+docker run --rm -p 5000:5000 cisc327-a4
+```
+
+To stop the container, press `Ctrl+C` in the terminal where it is running, or
+run `docker ps` to find its ID and then `docker stop <container id>` from another terminal.
+
+### Pull the published image
+
+The image is also available on Docker Hub:
+https://hub.docker.com/r/andrewnaquino/cisc327-a4
+
+```bash
+docker pull andrewnaquino/cisc327-a4:latest
+docker run --rm -p 5000:5000 andrewnaquino/cisc327-a4:latest
+```
